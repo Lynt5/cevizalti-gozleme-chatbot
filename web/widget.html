@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Köşe Kahve — Asistan</title>
+<style>
+  :root {
+    --brand: #6f4e37;        /* coffee brown */
+    --brand-dark: #543c2a;
+    --bg: #faf7f4;
+    --user-bubble: #6f4e37;
+    --bot-bubble: #ffffff;
+    --text: #2b2320;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #efe9e3;
+    min-height: 100vh;
+  }
+
+  /* --- floating launcher button --- */
+  #kk-launcher {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-size: 26px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    transition: transform 0.15s ease, background 0.15s ease;
+    z-index: 1000;
+  }
+  #kk-launcher:hover { background: var(--brand-dark); transform: scale(1.05); }
+
+  /* --- chat panel --- */
+  #kk-panel {
+    position: fixed;
+    bottom: 96px;
+    right: 24px;
+    width: 360px;
+    max-width: calc(100vw - 48px);
+    height: 520px;
+    max-height: calc(100vh - 120px);
+    background: var(--bg);
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 1000;
+  }
+  #kk-panel.open { display: flex; }
+
+  #kk-header {
+    background: var(--brand);
+    color: #fff;
+    padding: 16px 18px;
+    font-weight: 600;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #kk-header .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: #7CFC98; display: inline-block;
+  }
+
+  #kk-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .kk-msg {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+  .kk-msg.user {
+    align-self: flex-end;
+    background: var(--user-bubble);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .kk-msg.bot {
+    align-self: flex-start;
+    background: var(--bot-bubble);
+    color: var(--text);
+    border: 1px solid #e7ddd4;
+    border-bottom-left-radius: 4px;
+  }
+  .kk-msg.bot.loading { color: #999; font-style: italic; }
+
+  #kk-inputbar {
+    display: flex;
+    padding: 12px;
+    gap: 8px;
+    border-top: 1px solid #e7ddd4;
+    background: #fff;
+  }
+  #kk-input {
+    flex: 1;
+    border: 1px solid #d8ccc0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+    outline: none;
+    font-family: inherit;
+  }
+  #kk-input:focus { border-color: var(--brand); }
+  #kk-send {
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 0 16px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  #kk-send:hover { background: var(--brand-dark); }
+  #kk-send:disabled { background: #bbb; cursor: not-allowed; }
+</style>
+</head>
+<body>
+
+<!-- launcher -->
+<button id="kk-launcher" aria-label="Sohbeti aç">☕</button>
+
+<!-- chat panel -->
+<div id="kk-panel">
+  <div id="kk-header"><span class="dot"></span> Köşe Kahve Asistanı</div>
+  <div id="kk-messages"></div>
+  <div id="kk-inputbar">
+    <input id="kk-input" type="text" placeholder="Bir soru yazın..." autocomplete="off">
+    <button id="kk-send">Gönder</button>
+  </div>
+</div>
+
+<script>
+  // ---- CONFIG: change this to your deployed URL later ----
+  const API_URL = "http://127.0.0.1:8000/ask";
+
+  const launcher = document.getElementById("kk-launcher");
+  const panel    = document.getElementById("kk-panel");
+  const messages = document.getElementById("kk-messages");
+  const input    = document.getElementById("kk-input");
+  const sendBtn  = document.getElementById("kk-send");
+
+  // open / close the panel
+  launcher.addEventListener("click", () => {
+    panel.classList.toggle("open");
+    if (panel.classList.contains("open")) {
+      input.focus();
+      if (!messages.hasChildNodes()) {
+        addMessage("bot", "Merhaba! 👋 Köşe Kahve hakkında ne sormak istersiniz?");
+      }
+    }
+  });
+
+  // add a message bubble to the chat
+  function addMessage(role, text) {
+    const div = document.createElement("div");
+    div.className = "kk-msg " + role;
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+    return div;
+  }
+
+  // send the question to the backend
+  async function send() {
+    const question = input.value.trim();
+    if (!question) return;
+
+    addMessage("user", question);
+    input.value = "";
+    sendBtn.disabled = true;
+
+    const loading = addMessage("bot", "yazıyor...");
+    loading.classList.add("loading");
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: question })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      loading.remove();
+      addMessage("bot", data.answer);
+    } catch (err) {
+      loading.remove();
+      addMessage("bot", "Bağlantı hatası oldu. Sunucunun çalıştığından emin olun.");
+      console.error(err);
+    } finally {
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  sendBtn.addEventListener("click", send);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") send();
+  });
+</script>
+
+</body>
+</html>

@@ -55,12 +55,6 @@ uvicorn api:app --reload
 
 Then hit `http://127.0.0.1:8000/docs` to poke the API, or just open `web/widget.html` to use the chat bubble. For the console version, `python src/main.py`.
 
-## Stuff I learned the hard way
-
-- The embeddings get cached in `store.json` so startup is fast. But if you change the café's content and forget to delete that file, nothing updates — it just loads the old vectors. Spent longer than I'd like to admit on that one.
-- Bad input data breaks everything downstream. The hours file originally had the opening times mashed together with no spaces, and the bot kept giving vague answers until I cleaned it up. Garbage in, garbage out is very literal with RAG.
-- You don't actually need a vector database for something this small. Plain NumPy and a JSON file are completely fine.
-
 ## Where it's going
 
 v0 was the terminal pipeline. v1 is what's here — the API and the widget. Next I want to make it handle more than one business at a time, add a way for the owner to update their own content, and capture leads from the chat. Eventually it should be something I can sell to small businesses, not just the café.

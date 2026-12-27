@@ -1,5 +1,7 @@
-﻿anthropic
-sentence-transformers
+﻿fastapi
+uvicorn[standard]
+anthropic
+voyageai
 python-dotenv
-fastapi
-uvicorn
+httpx
+numpy

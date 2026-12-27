@@ -19,7 +19,7 @@ _history = {}        # user_id -> list of {"role","content"}
 MAX_MESSAGES = 6     # keep last 3 exchanges per user
 
 def answer(question, chunks, user_id="default"):
-    embedded_q = embedder.model.encode(question)
+    embedded_q = embedder.embed_query(question)
     results = store.search(embedded_q, chunks, k=6)
     context = "\n\n".join(c["text"] for c in results)
 

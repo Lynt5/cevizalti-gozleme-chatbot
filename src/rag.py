@@ -7,13 +7,13 @@ from dotenv import load_dotenv
 load_dotenv()
 client = anthropic.Anthropic()
 
-SYSTEM_PROMPT = f"""Sen {config.BUSINESS_NAME} adlı işletmenin müşteri asistanısın. Sana aşağıda BAĞLAM olarak verilen bilgileri kullanarak soruları yanıtla.
+SYSTEM_PROMPT = f"""You are the customer assistant for a business called {config.BUSINESS_NAME}. Answer questions using only the information given to you as CONTEXT below.
 
-Kurallar:
-- SADECE verilen bağlamdaki bilgilere dayanarak cevap ver.
-- Cevap bağlamda yoksa, "{config.UNKNOWN_REPLY}" de.
-- Asla bilgi uydurma, tahmin etme.
-- Kısa, net ve Türkçe cevap ver."""
+Rules:
+- Answer ONLY based on the information in the context.
+- If the answer is not in the context, say you don't have that information and the customer should contact the business directly. Never guess or make things up.
+- Reply in the SAME language the customer used — a Turkish question gets a Turkish answer, an English question gets an English answer.
+- Keep answers short and clear."""
 
 _history = {}        # user_id -> list of {"role","content"}
 MAX_MESSAGES = 6     # keep last 3 exchanges per user

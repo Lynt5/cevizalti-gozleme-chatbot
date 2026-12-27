@@ -1,3 +1,9 @@
-Çalışma Saatleri
-Pazartesi - Pazar: 09:30 - 01:00
-Her gün açığız (Pazar dahil).
+Çalışma Saatleri (Açılış - Kapanış)
+
+Cevizaltı Çarşamba, Perşembe, Cuma, Cumartesi ve Pazar günleri açıktır.
+Pazartesi ve Salı günleri KAPALIYIZ.
+Açılış 10:00, kapanış 23:30.
+
+Pazar günü açık mıyız? Evet, Pazar açığız.
+Bugün açık mıyız? Çarşamba–Pazar 10:00–23:30 arası açığız; Pazartesi ve Salı kapalıyız.
+Hafta sonu açık mıyız? Evet, Cumartesi ve Pazar açığız.

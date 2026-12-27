@@ -422,6 +422,25 @@
   document.getElementById("kk-close").addEventListener("click",()=>panel.classList.remove("open"));
   snd.addEventListener("click",send);
   inp.addEventListener("keydown",e=>{if(e.key==="Enter")send();});
+  // Keep the mobile chat sized to the space above the iOS keyboard
+  (function(){
+    var vv=window.visualViewport; if(!vv) return;
+    function fit(){
+      if(window.innerWidth<=620 && panel.classList.contains("open")){
+        panel.style.height=vv.height+"px";
+        panel.style.top=vv.offsetTop+"px";
+        msgs.scrollTop=msgs.scrollHeight;
+      }else{
+        panel.style.height=""; panel.style.top="";
+      }
+    }
+    vv.addEventListener("resize",fit);
+    vv.addEventListener("scroll",fit);
+    launcher.addEventListener("click",function(){setTimeout(fit,60);});
+    inp.addEventListener("focus",function(){setTimeout(fit,60);});
+    inp.addEventListener("blur",function(){setTimeout(fit,150);});
+    document.getElementById("kk-close").addEventListener("click",function(){setTimeout(fit,0);});
+  })();
 </script>
 
 </body>

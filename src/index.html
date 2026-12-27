@@ -154,14 +154,18 @@
   .kk-msg.bot{align-self:flex-start;background:#fff;border:1px solid var(--cream-deep);border-bottom-left-radius:4px;}
   .kk-msg.bot.loading{color:#999;font-style:italic;}
   #kk-bar{display:flex;padding:12px;gap:8px;border-top:1px solid var(--cream-deep);background:#fff;}
-  #kk-in{flex:1;border:1px solid var(--sage);border-radius:10px;padding:10px 12px;font-size:14px;outline:none;font-family:inherit;}
+  #kk-in{flex:1;border:1px solid var(--sage);border-radius:10px;padding:10px 12px;font-size:16px;outline:none;font-family:inherit;}
   #kk-in:focus{border-color:var(--moss);}
   #kk-snd{background:var(--moss);color:#fff;border:none;border-radius:10px;padding:0 16px;cursor:pointer;font-weight:600;}
   #kk-snd:disabled{background:#bbb;}
 
   /* ===== PHONE SCALING ===== */
   @media(max-width:620px){
-    .wrap{padding:0 18px;}
+    .wrap{padding:0 26px;}
+    .vines{display:block;}
+    .vine{width:22px;background-size:22px 36px;}
+    .vine.left{left:0;}
+    .vine.right{right:0;}
     section{padding:56px 0;}
     .section-title{font-size:26px;}
     .lead{font-size:16px;}
